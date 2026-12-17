@@ -1,0 +1,10 @@
+# Biblioteki DLL i pliki wykonywalne
+*.dll
+*.exe
+*.txt
+
+# Pliki obiektowe tworzone przez g++
+*.o
+
+# Opcjonalnie: lokalna czcionka, jeśli nie chcesz jej dublować
+arial.ttf
