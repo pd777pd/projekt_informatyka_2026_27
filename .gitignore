@@ -2,7 +2,6 @@
 *.dll
 *.exe
 *.txt
-
 # Pliki obiektowe tworzone przez g++
 *.o
 

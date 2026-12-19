@@ -46,6 +46,8 @@ public:
             target.draw(*this);
         }
     }
+
+    int getHP() const {return m_punktyZycia;}
 };
 
 inline const std::array<sf::Color, 4> Stone::m_colorLUT = {

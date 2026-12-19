@@ -9,7 +9,8 @@ Game::Game()
     const int ILOSC_WIERSZY = 7;
     const float ROZMIAR_BLOKU_Y = 25.f;
     const float ROZMIAR_BLOKU_X = (WIDTH - (ILOSC_KOLUMN - 1) * 2.f) / ILOSC_KOLUMN;
-
+    m_blockSize = {ROZMIAR_BLOKU_X, ROZMIAR_BLOKU_Y};
+    
     for (int y = 0; y < ILOSC_WIERSZY; y++) {
         for (int x = 0; x < ILOSC_KOLUMN; x++) {
             float posX = x * (ROZMIAR_BLOKU_X + 2.f);
