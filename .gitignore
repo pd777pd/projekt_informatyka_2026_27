@@ -7,3 +7,6 @@
 
 # Opcjonalnie: lokalna czcionka, jeśli nie chcesz jej dublować
 arial.ttf
+
+tests.cpp
+run_test.bat

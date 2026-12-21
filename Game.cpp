@@ -1,6 +1,7 @@
 #include "Game.h"
 #include <iostream>
 #include <algorithm>
+#include "GameState.h"
 
 Game::Game()
     : m_paletka(400.f, 550.f, 100.f, 20.f, 8.f),
@@ -73,4 +74,19 @@ void Game::render(sf::RenderTarget& target) {
     }
     m_paletka.draw(target);
     m_pilka.draw(target);
+}
+
+bool Game::saveGame(const std::string& filename) const {
+    GameStateSnapshot state;
+    state.capture(m_paletka, m_pilka, m_bloki);
+    return state.saveToFile(filename);
+}
+
+bool Game::loadGame(const std::string& filename) {
+    GameStateSnapshot state;
+    if (!state.loadFromFile(filename)) {
+        return false;
+    }
+    state.apply(m_paletka, m_pilka, m_bloki, m_blockSize);
+    return true;
 }

@@ -3,7 +3,6 @@
 #include <optional>
 #include "Menu.h"
 #include "Game.h"
-#include "GameState.h"
 
 enum class GameState { Menu, Playing, Scores, Exiting };
 
@@ -27,10 +26,8 @@ int main() {
             }
             if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()) {
                 if (currentState == GameState::Playing && keyPressed->code == sf::Keyboard::Key::F5) {
-                    GameStateSnapshot state;
-                    state.capture(game.getPaletka(), game.getPilka(), game.getBloki());
 
-                    if (state.saveToFile("zapis.txt")) {
+                    if (game.saveGame("zapis.txt")) {
                         std::cout << "Gra zapisana!" << std::endl;
                     }
                 }
@@ -48,9 +45,7 @@ int main() {
                                 currentState = GameState::Playing;
                                 isPaused = false;
                             } else if (menu.getSelectedItem() == 1) {
-                                GameStateSnapshot state;
-                                if (state.loadFromFile("zapis.txt")) {
-                                    state.apply(game.getPaletka(), game.getPilka(), game.getBloki(), game.getBlockSize());
+                                if (game.loadGame("zapis.txt")) {
                                     currentState = GameState::Playing;
                                     isPaused = true;
                                     std::cout << "Gra wczytana!\n";

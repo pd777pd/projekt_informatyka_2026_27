@@ -21,6 +21,8 @@ public:
     void update(sf::Time dt);
     void render(sf::RenderTarget& target);
     bool isGameOver() const { return m_gameOver; }
+    bool saveGame(const std::string& filename) const;
+    bool loadGame(const std::string& filename);
 
     const Paletka& getPaletka() const { return m_paletka; }
     const Pilka& getPilka() const { return m_pilka; }

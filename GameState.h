@@ -62,22 +62,18 @@ public:
     std::string label;
     int blocksCount = 0;
 
-    // 1. Paletka: PADDLE x y
     if (!(file >> label >> paddlePosition.x >> paddlePosition.y) || label != "PADDLE") {
         return false;
     }
 
-    // 2. Piłka: BALL x y vx vy
     if (!(file >> label >> ballPosition.x >> ballPosition.y >> ballVelocity.x >> ballVelocity.y) || label != "BALL") {
         return false;
     }
 
-    // 3. Liczba bloków: BLOCKS_COUNT n
     if (!(file >> label >> blocksCount) || label != "BLOCKS_COUNT" || blocksCount < 0) {
         return false;
     }
 
-    // 4. Bloki: x y hp
     blocks.clear();
     blocks.reserve(blocksCount);
     for (int i = 0; i < blocksCount; ++i) {
@@ -91,7 +87,6 @@ public:
     return true;
     }
 
-    // Opcja A: najprostsza — wpisujesz rozmiar klocka z Twojej gry (np. {60.f, 20.f})
     void apply(Paletka& paddle, Pilka& ball, std::vector<Stone>& stones, const sf::Vector2f& blockSize) const {
         paddle.setPosition(paddlePosition);
         ball.setPosition(ballPosition);
