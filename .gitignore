@@ -1,9 +1,12 @@
 # Biblioteki DLL i pliki wykonywalne
 *.dll
 *.exe
-*.txt
 # Pliki obiektowe tworzone przez g++
 *.o
+
+# reszta
+*.txt
 *.bat
-# Opcjonalnie: lokalna czcionka, jeśli nie chcesz jej dublować
+.vscode/
 arial.ttf
+
