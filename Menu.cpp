@@ -1,85 +1,99 @@
 #include "Menu.h"
+#include <iostream>
+#include <filesystem>
 
 Menu::Menu(float width, float height)
-{
-	if (!font.openFromFile("arial.ttf"))
-	{
-		if (!font.openFromFile("C:/Windows/Fonts/arial.ttf"))
-		{
-			std::cerr << "Blad wczytania czcionki\n";
-			return;
-		}
-	}
+    : Menu(width,
+           height,
+           {"Nowa gra", "Wczytaj gre", "Ostatnie wyniki", "Wyjscie"}) {}
 
-	sf::Text t(font);
+Menu::Menu(float width,
+           float height,
+           const std::vector<std::string>& options,
+           const std::string& title)
+    : m_title(title), m_labels(options) {
+    for (const char* path : {"arial.ttf", "C:/Windows/Fonts/arial.ttf"}) {
+        if (std::filesystem::exists(path) && m_font.openFromFile(path)) {
+            m_fontLoaded = true;
+            break;
+        }
+    }
+    if (!m_fontLoaded) {
+        return;
+    }
 
-	t.setFont(font);
-	t.setFillColor(sf::Color::Cyan);
-	t.setStyle(sf::Text::Bold);
-	t.setString("Nowa gra");
-	t.setPosition(sf::Vector2f(width / 3.f, height / (MAX_LICZBA_POZIOMOW + 1) * 1.f));
-	menu.push_back(t);
+    const float posX = m_title.empty() ? width / 3.f : width / 4.f;
+    const float stepY = height / static_cast<float>(m_labels.size() + 1);
 
-	t.setFont(font);
-	t.setFillColor(sf::Color::White);
-	t.setStyle(sf::Text::Regular);
-	t.setString("Wczytaj gre");
-	t.setPosition(sf::Vector2f(width / 3.f, height / (MAX_LICZBA_POZIOMOW + 1) * 2.f));
-	menu.push_back(t);
+    m_items.reserve(m_labels.size());
+    for (std::size_t i = 0; i < m_labels.size(); ++i) {
+        sf::Text t(m_font);
+        t.setCharacterSize(30);
+        t.setString(m_labels[i]);
+        t.setPosition({posX, stepY * static_cast<float>(i + 1)});
+        m_items.push_back(t);
+    }
 
-	t.setFont(font);
-	t.setFillColor(sf::Color::White);
-	t.setStyle(sf::Text::Regular);
-	t.setString("Ostatnie wyniki");
-	t.setPosition(sf::Vector2f(width / 3.f, height / (MAX_LICZBA_POZIOMOW + 1) * 3.f));
-	menu.push_back(t);
-
-	t.setFont(font);
-	t.setFillColor(sf::Color::White);
-	t.setStyle(sf::Text::Regular);
-	t.setString("Wyjscie");
-	t.setPosition(sf::Vector2f(width / 3.f, height / (MAX_LICZBA_POZIOMOW + 1) * 4.f));
-	menu.push_back(t);
+    updateSelectionStyle();
 }
 
-void Menu::draw(sf::RenderWindow &window)
-{
-	for (int i = 0; i < static_cast<int>(menu.size()); i++)
-	{
-		window.draw(menu[i]);
-	}
+void Menu::updateSelectionStyle() {
+    if (m_items.size() != m_labels.size()) {
+        return;
+    }
+
+    for (std::size_t i = 0; i < m_items.size(); ++i) {
+        if (static_cast<int>(i) == m_selectedItem) {
+            m_items[i].setFillColor(sf::Color::Cyan);
+            m_items[i].setStyle(sf::Text::Bold);
+        } else {
+            m_items[i].setFillColor(sf::Color::White);
+            m_items[i].setStyle(sf::Text::Regular);
+        }
+    }
 }
 
-void Menu::przesunG()
-{
-	if (menu.empty())
-		return;
+void Menu::draw(sf::RenderTarget& target) const {
+    if (m_fontLoaded && !m_title.empty()) {
+        sf::Text titleText(m_font);
+        titleText.setCharacterSize(32);
+        titleText.setStyle(sf::Text::Bold);
+        titleText.setFillColor(sf::Color::Yellow);
+        titleText.setString(m_title);
+        titleText.setPosition({200.f, 55.f});
+        target.draw(titleText);
+    }
 
-	if (selectedItem >= 0 && selectedItem < MAX_LICZBA_POZIOMOW)
-	{
-		menu[selectedItem].setFillColor(sf::Color::White);
-		menu[selectedItem].setStyle(sf::Text::Regular);
-		selectedItem--;
-		if (selectedItem < 0)
-			selectedItem = MAX_LICZBA_POZIOMOW - 1;
-		menu[selectedItem].setFillColor(sf::Color::Cyan);
-		menu[selectedItem].setStyle(sf::Text::Bold);
-	}
+    for (const auto& item : m_items) {
+        target.draw(item);
+    }
 }
 
-void Menu::przesunD()
-{
-	if (menu.empty())
-		return;
+void Menu::przesunG() {
+    if (m_labels.empty()) {
+        return;
+    }
 
-	if (selectedItem >= 0 && selectedItem < MAX_LICZBA_POZIOMOW)
-	{
-		menu[selectedItem].setFillColor(sf::Color::White);
-		menu[selectedItem].setStyle(sf::Text::Regular);
-		selectedItem++;
-		if (selectedItem >= MAX_LICZBA_POZIOMOW)
-			selectedItem = 0;
-		menu[selectedItem].setFillColor(sf::Color::Cyan);
-		menu[selectedItem].setStyle(sf::Text::Bold);
-	}
+    m_selectedItem--;
+    if (m_selectedItem < 0) {
+        m_selectedItem = static_cast<int>(m_labels.size()) - 1;
+    }
+    updateSelectionStyle();
+}
+
+void Menu::przesunD() {
+    if (m_labels.empty()) {
+        return;
+    }
+
+    m_selectedItem++;
+    if (m_selectedItem >= static_cast<int>(m_labels.size())) {
+        m_selectedItem = 0;
+    }
+    updateSelectionStyle();
+}
+
+void Menu::resetSelection() {
+    m_selectedItem = 0;
+    updateSelectionStyle();
 }
